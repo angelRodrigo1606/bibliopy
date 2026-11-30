@@ -25,6 +25,7 @@ from biblioteca.excepciones import (
 from biblioteca.modelos.libro import Libro
 from biblioteca.modelos.prestamo import Prestamo
 from biblioteca.modelos.usuario import Bibliotecario, Usuario
+from biblioteca.utils import archivos
 from biblioteca.utils.decoradores import log_operacion, validar_bibliotecario
 
 logger = logging.getLogger("biblioteca")
@@ -359,6 +360,27 @@ class Biblioteca:
     def bibliotecarios(self) -> list[Bibliotecario]:
         """Usuarios con rol bibliotecario (permuta por tipo)."""
         return [u for u in self._usuarios.values() if isinstance(u, Bibliotecario)]
+
+    # ------------------------------------------------------------------
+    # Persistencia (delega en biblioteca.utils.archivos)
+    # ------------------------------------------------------------------
+
+    def guardar_estado(self, ruta: str) -> None:
+        """Guarda el estado completo del sistema en un archivo JSON."""
+        archivos.guardar_estado(self, ruta)
+
+    @classmethod
+    def cargar_estado(cls, ruta: str) -> "Biblioteca":
+        """Reconstruye la biblioteca desde un archivo JSON previo.
+
+        Example:
+            ``biblioteca = Biblioteca.cargar_estado("estado.json")``
+        """
+        return archivos.cargar_estado(ruta)
+
+    def exportar_reporte_csv(self, ruta: str) -> None:
+        """Exporta inventario e historial de préstamos a archivos CSV."""
+        archivos.exportar_reporte_csv(self, ruta)
 
     def __str__(self) -> str:
         return (
