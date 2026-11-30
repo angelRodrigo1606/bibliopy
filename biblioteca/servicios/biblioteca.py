@@ -378,9 +378,9 @@ class Biblioteca:
         """
         return archivos.cargar_estado(ruta)
 
-    def exportar_reporte_csv(self, ruta: str) -> None:
+    def exportar_reporte_csv(self, ruta: str, *, incluir_prestamos: bool = True) -> None:
         """Exporta inventario e historial de préstamos a archivos CSV."""
-        archivos.exportar_reporte_csv(self, ruta)
+        archivos.exportar_reporte_csv(self, ruta, incluir_prestamos=incluir_prestamos)
 
     def __str__(self) -> str:
         return (

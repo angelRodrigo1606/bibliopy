@@ -10,7 +10,6 @@ import math
 import re
 from abc import ABC, abstractmethod
 from collections import deque
-from typing import ClassVar
 
 _EMAIL_PATTERN = re.compile(r"^[\w.+-]+@[\w-]+(\.[\w-]+)+$")
 
@@ -26,9 +25,6 @@ class Usuario(ABC):
         >>> estudiante.puede_prestar(2)
         True
     """
-
-    # Cada subclase define su propio límite (polimorfismo).
-    _LIMITE: ClassVar[int | float] = 0
 
     def __init__(self, usuario_id: str, nombre: str, email: str) -> None:
         self._usuario_id: str = self._validar_id(usuario_id)
@@ -92,9 +88,14 @@ class Usuario(ABC):
     # ------------------------------------------------------------------
 
     @property
+    @abstractmethod
     def limite_prestamos(self) -> int | float:
-        """Máximo de libros prestados simultáneamente según el rol."""
-        return self._LIMITE
+        """Máximo de libros prestados simultáneamente según el rol.
+
+        Cada subclase debe implementarlo con su propio límite
+        (polimorfismo de interfaz).
+        """
+        raise NotImplementedError
 
     def puede_prestar(self, cantidad_actual: int) -> bool:
         """Indica si el usuario aún puede tomar prestado otro libro.
@@ -104,9 +105,10 @@ class Usuario(ABC):
 
         El bibliotecario no tiene límite, por lo que siempre puede prestar.
         """
-        if math.isinf(self._LIMITE):
+        limite = self.limite_prestamos
+        if isinstance(limite, float) and math.isinf(limite):
             return True
-        return cantidad_actual < self._LIMITE
+        return cantidad_actual < limite
 
     @property
     def puede_administrar_libros(self) -> bool:
@@ -176,19 +178,25 @@ class Usuario(ABC):
 class Estudiante(Usuario):
     """Estudiante: máximo 3 libros prestados simultáneamente."""
 
-    _LIMITE: ClassVar[int] = 3
+    @property
+    def limite_prestamos(self) -> int:
+        return 3
 
 
 class Profesor(Usuario):
     """Profesor: máximo 5 libros prestados simultáneamente."""
 
-    _LIMITE: ClassVar[int] = 5
+    @property
+    def limite_prestamos(self) -> int:
+        return 5
 
 
 class Bibliotecario(Usuario):
     """Bibliotecario: sin límite de préstamos y administra el catálogo."""
 
-    _LIMITE: ClassVar[int] = math.inf
+    @property
+    def limite_prestamos(self) -> float:
+        return math.inf
 
     @property
     def puede_administrar_libros(self) -> bool:  # override polimórfico
