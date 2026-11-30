@@ -59,10 +59,14 @@ def validar_bibliotecario(func: F) -> F:
 
     @functools.wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
-        # args = (self, usuario, ...) o (usuario, ...)
-        objetivo = next((a for a in args if isinstance(a, Usuario)), None)
-        if objetivo is None or not isinstance(objetivo, Bibliotecario):
-            nombre = getattr(objetivo, "nombre", "desconocido")
+        # Busca el usuario en args y kwargs (self es args[0]).
+        candidato: Any = None
+        for valor in (*args, *kwargs.values()):
+            if isinstance(valor, Usuario):
+                candidato = valor
+                break
+        if not isinstance(candidato, Bibliotecario):
+            nombre = getattr(candidato, "nombre", "desconocido")
             raise PermissionError(
                 f"{nombre!r} no tiene permisos: solo un bibliotecario puede "
                 f"realizar '{func.__name__}'"
