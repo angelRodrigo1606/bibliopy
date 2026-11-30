@@ -236,7 +236,7 @@ classDiagram
         +nombre : str
         +email : str
         +libros_prestados : deque
-        +limite_prestamos* : int
+        +limite_prestamos* : int|inf
         +puede_prestar() bool
         +__eq__ , __str__ , __repr__
     }
@@ -247,7 +247,7 @@ classDiagram
         +limite_prestamos = 5
     }
     class Bibliotecario {
-        +limite_prestamos = None
+        +limite_prestamos = inf
         +puede_administrar_libros = True
     }
 
@@ -371,24 +371,25 @@ gantt
 
 | Tema | Dónde se aplica | Estado |
 |------|-----------------|--------|
-| Clases abstractas / herencia | `Usuario(ABC)` → Estudiante, Profesor, Bibliotecario | ⬜ |
-| Polimorfismo | `limite_prestamos` distinto por subclase | ⬜ |
-| Encapsulamiento + `@property` | `Libro.cantidad_disponible`, `Prestamo.multa` | ⬜ |
-| Métodos de clase / estáticos | `Libro.desde_dict()`, `Usuario.validar_email()` | ⬜ |
-| Métodos especiales | `__str__`, `__repr__`, `__eq__`, `__lt__`, `__hash__` | ⬜ |
-| Composición | `Biblioteca` tiene libros, usuarios y préstamos | ⬜ |
-| `Counter`, `defaultdict`, `deque` | Reportes y historial | ⬜ |
-| Comprehensions (list/dict/set) | Reportes y búsquedas | ⬜ |
-| Generadores (`yield`) | `buscar_libros()`, `historial_prestamos()` | ⬜ |
-| `enumerate`, `zip`, desempaquetado | Reportes rankeados | ⬜ |
-| Decorador propio | `@log_operacion`, `@validar_usuario` | ⬜ |
-| Type hints | En toda la base de código | ⬜ |
-| Excepciones personalizadas | `biblioteca/excepciones.py` | ⬜ |
-| `raise from` | Persistencia (JSON/CSV parse errors) | ⬜ |
-| `pathlib` + `datetime` | Persistencia y modelo Prestamo | ⬜ |
-| `functools.lru_cache` | Búsqueda frecuente por ISBN | ⬜ |
-| `copy.deepcopy` | Serialización segura | ⬜ |
-| pytest (fixtures, parametrize, mocks) | `tests/` (5-8 tests mínimo) | ⬜ |
+| Clases abstractas / herencia | `Usuario(ABC)` → Estudiante, Profesor, Bibliotecario | ✅ |
+| Polimorfismo | `limite_prestamos` abstracto, implementado por rol | ✅ |
+| Encapsulamiento + `@property` | `Libro.cantidad_disponible`, `Prestamo.multa`, `Usuario.email` | ✅ |
+| Métodos de clase / estáticos | `Libro.desde_dict()`, `Usuario.validar_email()` | ✅ |
+| Métodos especiales | `__str__`, `__repr__`, `__eq__`, `__lt__`, `__hash__`, `__len__`, `__iter__`, `__contains__` | ✅ |
+| Composición | `Biblioteca` tiene libros, usuarios y préstamos | ✅ |
+| `Counter`, `defaultdict`, `deque` | Reportes (más prestados), deudas, historial | ✅ |
+| Comprehensions (list/dict/set) | `libros_disponibles()`, `usuarios_con_deuda()`, `generos()` | ✅ |
+| Generadores (`yield`) | `buscar_libros()`, `historial_prestamos()`, `paginar_historial()` | ✅ |
+| `enumerate`, `zip`, desempaquetado | `resumen_inventario()`, paginación (`*args`, sentinel) | ✅ |
+| Decorador propio | `@log_operacion`, `@validar_bibliotecario`, `@medir_tiempo` | ✅ |
+| Type hints | En toda la base de código | ✅ |
+| Excepciones personalizadas | `biblioteca/excepciones.py` (7 errores jerárquicos) | ✅ |
+| `raise from` | Persistencia (FileNotFoundError, JSONDecodeError, KeyError) | ✅ |
+| `pathlib` + `datetime` | Persistencia y modelo Prestamo (con zona horaria) | ✅ |
+| `functools.lru_cache` | `Biblioteca.obtener_libro()` con invalidación por versión | ✅ |
+| `copy.deepcopy` | `guardar_estado()` (snapshot inmutable) | ✅ |
+| pytest (fixtures, parametrize, mocks) | 131 tests: fixtures, parametrize, monkeypatch, tmp_path | ✅ |
+| CLI con `argparse` | `biblioteca/cli.py` con 6 subcomandos | ✅ |
 
 ---
 

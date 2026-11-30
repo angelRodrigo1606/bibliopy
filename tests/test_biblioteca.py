@@ -202,6 +202,31 @@ class TestReportes:
         assert len(list(biblioteca.historial_prestamos(limite=2))) == 2
         assert len(list(biblioteca.historial_prestamos())) == 3
 
+    def test_paginar_historial(self, biblioteca, estudiante) -> None:
+        for _ in range(5):
+            biblioteca.prestar_libro(ISBN_CIEN, estudiante.usuario_id)
+            biblioteca.devolver_libro(ISBN_CIEN, estudiante.usuario_id)
+        paginas = list(biblioteca.paginar_historial(tamano_pagina=2))
+        assert [numero for numero, _ in paginas] == [1, 2, 3]
+        assert [len(pagina) for _, pagina in paginas] == [2, 2, 1]  # última incompleta
+
+    def test_paginar_es_lazy_sin_materializar_todo(
+        self, biblioteca, estudiante
+    ) -> None:
+        for _ in range(4):
+            biblioteca.prestar_libro(ISBN_CIEN, estudiante.usuario_id)
+            biblioteca.devolver_libro(ISBN_CIEN, estudiante.usuario_id)
+        generador = biblioteca.paginar_historial(tamano_pagina=3)
+        primera = next(generador)
+        assert primera[0] == 1 and len(primera[1]) == 3
+        # el generador sigue vivo: hay una segunda página sin consumir
+        segunda = next(generador)
+        assert segunda[0] == 2 and len(segunda[1]) == 1
+
+    def test_paginar_tamano_invalido(self, biblioteca) -> None:
+        with pytest.raises(ValueError):
+            next(biblioteca.paginar_historial(tamano_pagina=0))
+
     def test_resumen_inventario(self, biblioteca) -> None:
         inventario = biblioteca.resumen_inventario()
         assert len(inventario) == 2

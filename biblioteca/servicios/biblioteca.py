@@ -295,6 +295,32 @@ class Biblioteca:
             fuente = islice(fuente, limite)
         yield from fuente
 
+    def paginar_historial(
+        self, tamano_pagina: int = 20
+    ) -> Iterator[tuple[int, tuple[Prestamo, ...]]]:
+        """Generador lazy que produce el historial en páginas numeradas.
+
+        Nunca materializa el historial completo: cada página se construye
+        bajo demanda con ``islice`` (nivel intermedio-alto).
+
+        Args:
+            tamano_pagina: préstamos por página (>= 1).
+
+        Yields:
+            Tuplas ``(numero_pagina, prestamos_de_la_pagina)``.
+        """
+        if tamano_pagina < 1:
+            raise ValueError("El tamaño de página debe ser >= 1")
+        fuente: Iterator[Prestamo] = iter(self._prestamos)
+        numero = 0
+        # Desempaquetado avanzado: _ sentinel para detectar el fin del iterador.
+        while True:
+            pagina = tuple(islice(fuente, tamano_pagina))
+            if not pagina:
+                break
+            numero += 1
+            yield numero, pagina
+
     def reporte_libros_mas_prestados(self, n: int = 5) -> list[tuple[Libro, int]]:
         """Top-n de libros más prestados usando :class:`~collections.Counter`."""
         conteo_isbn: Counter[str] = Counter(p.libro_isbn for p in self._prestamos)

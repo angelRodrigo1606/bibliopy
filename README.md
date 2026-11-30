@@ -31,9 +31,20 @@ pip install -r requirements.txt
 # Ejecutar la demo completa
 python -m biblioteca.main
 
-# Ejecutar los tests
+# Ejecutar los tests (131 tests)
 pytest
+
+# Usar el CLI
+python -m biblioteca.cli --help
+python -m biblioteca.cli buscar --autor "García Márquez"
+python -m biblioteca.cli prestar 978-0307474728 E-001
+python -m biblioteca.cli devolver 978-0307474728 E-001
+python -m biblioteca.cli reportes
+python -m biblioteca.cli csv
 ```
+
+El CLI persiste el estado automáticamente en `datos/estado_biblioteca.json`
+después de cada operación (configurable con `--estado`).
 
 ## Ejemplo de flujo
 
@@ -63,12 +74,13 @@ biblioteca.cargar_estado("estado_biblioteca.json")
 ```
 biblioteca/
 ├── __init__.py
-├── modelos/        # Libro, Usuario (abstracta + 3 subclases), Prestamo
-├── excepciones.py  # Excepciones personalizadas del dominio
-├── servicios/      # Biblioteca (núcleo del sistema)
-├── utils/          # Decoradores y persistencia (JSON/CSV)
-└── main.py         # Demo con los casos de uso
-tests/              # Suite de tests con pytest
+├── modelos/        # Libro, Usuario (abstracta + 3 roles), Prestamo
+├── excepciones.py  # 7 excepciones personalizadas del dominio
+├── servicios/      # Biblioteca (núcleo: préstamos, búsquedas, reportes)
+├── utils/          # Decoradores (@log_operacion) y persistencia JSON/CSV
+├── main.py         # Demo con los casos de uso
+└── cli.py          # Interfaz de línea de comandos (argparse)
+tests/              # Suite de tests con pytest (fixtures, parametrize, mocks)
 ```
 
 La planificación completa con tareas por fase está en [`PLANIFICACION.md`](PLANIFICACION.md).
